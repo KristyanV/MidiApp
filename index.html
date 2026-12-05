@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>SMK-25 II Dual Workstation</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">M-VAVE / STUDIO CONTROL</p>
+      <h1>SMK-25 <span>II</span> Dual Workstation</h1>
+    </div>
+    <div class="status-cluster">
+      <span id="audioStatus" class="status-dot offline">Audio offline</span>
+      <span id="midiStatus" class="status-dot offline">MIDI offline</span>
+      <span id="offlineStatus" class="status-dot offline" role="status" aria-live="polite">Offline cache: preparing</span>
+      <span id="monitorBadge" class="monitor-badge">Waiting for MIDI</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel connection-panel">
+      <div class="panel-heading"><div><p class="eyebrow">01 / ROUTING</p><h2>Hardware connection</h2></div><button id="connectMidi" class="primary">Connect MIDI</button></div>
+      <div class="connection-grid">
+        <label>MIDI input
+          <select id="midiInput"><option value="test">Computer Keyboard + Mouse Test Mode</option></select>
+        </label>
+        <label>Split mode
+          <select id="splitMode">
+            <option value="channel">Mode A · MIDI Channel Split</option>
+            <option value="note">Mode B · Note-Number Split (36–51 drums)</option>
+          </select>
+        </label>
+        <label>Synth input
+          <select id="synthChannel"><option value="0">MIDI Channel 1</option><option value="-1">All MIDI channels</option></select>
+        </label>
+        <div class="routing-card"><span class="route-synth">CH 1 / SYNTH</span><span class="route-drums">CH 10 / DRUMS</span><small>Mode A separates the controller into two instruments.</small></div>
+      </div>
+      <div class="toolbar">
+        <label class="saved-session-label">Saved sessions
+          <select id="savedSessions"><option value="">No saved sessions</option></select>
+        </label>
+        <input id="sessionName" type="text" maxlength="60" placeholder="Session name" aria-label="Session name">
+        <button id="saveSession" class="primary">Save session</button>
+        <button id="loadSession">Load</button>
+        <button id="deleteSession" class="danger">Delete</button>
+        <button id="exportPreset">Export preset</button><button id="importPreset">Import preset</button><input id="importFile" type="file" accept="application/json" hidden><button id="resetPreset" class="danger">Reset defaults</button>
+      </div>
+    </section>
+
+    <section class="panel tracks-panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">02 / LIVE ARRANGER</p><h2>Tracks & loop session</h2></div>
+        <div class="tracks-heading-actions">
+          <div class="transport">
+            <label>BPM <input id="bpm" type="number" min="40" max="240" value="120"></label>
+            <button id="recordLoop" class="record-button" title="Arm selected track for live loop recording">● Record</button>
+            <button id="startLoop" class="primary">Start loop</button>
+            <button id="stopLoop">Stop</button>
+          </div>
+          <button id="minimizeTracks" aria-expanded="true">Minimize</button>
+          <button id="closeTracks" class="danger">Close</button>
+        </div>
+      </div>
+      <div class="tracks-layout">
+        <div id="trackList" class="track-list"></div>
+        <aside class="effects-panel">
+          <div class="effects-heading"><div><p class="eyebrow">SELECTED TRACK</p><h3 id="effectsTrackName">Track 1</h3></div><button id="addTrack">+ Add track</button></div>
+          <div class="effect-stack">
+            <div class="effect-block"><div class="effect-title"><strong>EQ</strong><button class="effect-toggle" data-effect="eq" data-enabled="true">On</button></div><label>Low <input class="effect-control" data-effect="eq" data-param="low" type="range" min="-12" max="12" value="0"></label><label>Mid <input class="effect-control" data-effect="eq" data-param="mid" type="range" min="-12" max="12" value="0"></label><label>High <input class="effect-control" data-effect="eq" data-param="high" type="range" min="-12" max="12" value="0"></label></div>
+            <div class="effect-block"><div class="effect-title"><strong>Compressor</strong><button class="effect-toggle" data-effect="compressor" data-enabled="true">On</button></div><label>Threshold <input class="effect-control" data-effect="compressor" data-param="threshold" type="range" min="-60" max="0" value="-18"></label><label>Ratio <input class="effect-control" data-effect="compressor" data-param="ratio" type="range" min="1" max="20" value="4"></label></div>
+            <div class="effect-block"><div class="effect-title"><strong>Reverb</strong><button class="effect-toggle" data-effect="reverb" data-enabled="true">On</button></div><label>Mix <input class="effect-control" data-effect="reverb" data-param="mix" type="range" min="0" max="1" step=".01" value=".18"></label><label>Decay <input class="effect-control" data-effect="reverb" data-param="decay" type="range" min=".1" max="6" step=".1" value="2"></label></div>
+            <div class="effect-block"><div class="effect-title"><strong>Chorus</strong><button class="effect-toggle" data-effect="chorus" data-enabled="false">Off</button></div><label>Mix <input class="effect-control" data-effect="chorus" data-param="mix" type="range" min="0" max="1" step=".01" value=".3"></label><label>Rate <input class="effect-control" data-effect="chorus" data-param="rate" type="range" min=".1" max="5" step=".1" value="1.5"></label></div>
+            <div class="effect-block"><div class="effect-title"><strong>Delay</strong><button class="effect-toggle" data-effect="delay" data-enabled="false">Off</button></div><label>Mix <input class="effect-control" data-effect="delay" data-param="mix" type="range" min="0" max=".9" step=".01" value=".25"></label><label>Time <input class="effect-control" data-effect="delay" data-param="time" type="range" min=".05" max="1" step=".01" value=".35"></label></div>
+            <div class="effect-block"><div class="effect-title"><strong>Distortion</strong><button class="effect-toggle" data-effect="distortion" data-enabled="false">Off</button></div><label>Drive <input class="effect-control" data-effect="distortion" data-param="drive" type="range" min="0" max="100" value="25"></label></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <button id="showTracks" class="hidden">Show tracks & loop session</button>
+
+    <div class="instrument-columns">
+      <section class="panel synth-panel">
+        <div class="panel-heading"><div><p class="eyebrow">02 / ENGINE 1</p><h2>Polyphonic synth</h2></div><span class="channel-tag">MIDI CH 1</span></div>
+        <div class="control-grid">
+          <label>Keyboard instrument<select id="synthInstrument">
+            <option value="piano">Piano</option>
+            <option value="electric">Electric Piano</option>
+            <option value="keyboard">Keyboard</option>
+            <option value="strings">Strings</option>
+            <option value="lead">Lead Synth</option>
+            <option value="atmosphere">Atmosphere Pad</option>
+            <option value="organ">Organ</option>
+            <option value="bass">Bass</option>
+            <option value="webaudiofont">WebAudioFontData GM Instrument (online only)</option>
+          </select></label>
+          <label id="webAudioFontProgramControl" class="hidden">GM instrument<select id="webAudioFontProgram"></select></label>
+          <label id="waveformControl">Oscillator waveform<select id="waveform"><option>sawtooth</option><option>square</option><option>triangle</option><option>sine</option></select></label>
+          <label>Octave shift <output id="octaveValue">0</output><input id="octave" type="range" min="-2" max="2" step="1" value="0"></label>
+          <label>Cutoff <output id="cutoffValue">4500 Hz</output><input id="cutoff" type="range" min="120" max="12000" value="4500"></label>
+          <label>Resonance <output id="resonanceValue">1.2</output><input id="resonance" type="range" min="0.1" max="20" step="0.1" value="1.2"></label>
+          <label>Attack <output id="attackValue">0.02 s</output><input id="attack" type="range" min="0.005" max="1" step="0.005" value="0.02"></label>
+          <label>Decay <output id="decayValue">0.18 s</output><input id="decay" type="range" min="0.01" max="2" step="0.01" value="0.18"></label>
+          <label>Sustain <output id="sustainValue">0.62</output><input id="sustain" type="range" min="0" max="1" step="0.01" value="0.62"></label>
+          <label>Release <output id="releaseValue">0.35 s</output><input id="release" type="range" min="0.02" max="3" step="0.01" value="0.35"></label>
+          <label>Master volume <output id="synthVolumeValue">70%</output><input id="synthVolume" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+        </div>
+        <section class="engine1-effects">
+          <div class="effects-heading"><div><p class="eyebrow">ENGINE 1</p><h3>Instrument effects</h3></div></div>
+          <div class="engine1-effect-stack">
+            <div class="effect-block"><div class="effect-title"><strong>EQ</strong><button class="engine1-effect-toggle" data-engine1-effect="eq">On</button></div><label>Low <input class="engine1-effect-control" data-effect="eq" data-param="low" type="range" min="-12" max="12" value="0"></label><label>Mid <input class="engine1-effect-control" data-effect="eq" data-param="mid" type="range" min="-12" max="12" value="0"></label><label>High <input class="engine1-effect-control" data-effect="eq" data-param="high" type="range" min="-12" max="12" value="0"></label></div>
+            <div class="effect-block"><div class="effect-title"><strong>Reverb</strong><button class="engine1-effect-toggle" data-engine1-effect="reverb">Off</button></div><label>Mix <input class="engine1-effect-control" data-effect="reverb" data-param="mix" type="range" min="0" max="1" step=".01" value=".2"></label><label>Decay <input class="engine1-effect-control" data-effect="reverb" data-param="decay" type="range" min=".1" max="6" step=".1" value="2"></label></div>
+            <div class="effect-block"><div class="effect-title"><strong>Spacemaker</strong><button class="engine1-effect-toggle" data-engine1-effect="spacemaker">Off</button></div><label>Mix <input class="engine1-effect-control" data-effect="spacemaker" data-param="mix" type="range" min="0" max="1" step=".01" value=".2"></label><label>Space <input class="engine1-effect-control" data-effect="spacemaker" data-param="space" type="range" min=".08" max=".8" step=".01" value=".18"></label></div>
+            <div class="effect-block"><div class="effect-title"><strong>Delay</strong><button class="engine1-effect-toggle" data-engine1-effect="delay">Off</button></div><label>Mix <input class="engine1-effect-control" data-effect="delay" data-param="mix" type="range" min="0" max="1" step=".01" value=".2"></label><label>Time <input class="engine1-effect-control" data-effect="delay" data-param="time" type="range" min=".05" max="1" step=".01" value=".35"></label><label>Feedback <input class="engine1-effect-control" data-effect="delay" data-param="feedback" type="range" min="0" max=".75" step=".01" value=".25"></label></div>
+          </div>
+        </section>
+        <div class="keyboard-wrap">
+          <div class="section-label"><span>25-key visual keyboard</span><span id="voiceCount">0 voices</span></div>
+          <div id="keyboard" class="keyboard" aria-label="25 key keyboard"></div>
+        </div>
+      </section>
+
+      <section class="panel drums-panel">
+        <div class="panel-heading"><div><p class="eyebrow">03 / ENGINE 2</p><h2>Drum & percussion</h2></div><span class="channel-tag drum-tag">MIDI CH 10</span></div>
+        <div class="bank-tabs"><button class="bank-tab active" data-bank="A">BANK A <small>1–8</small></button><button class="bank-tab" data-bank="B">BANK B <small>9–16</small></button><label class="kit-select">Drum kit<select id="drumKit">
+          <option value="808">808</option>
+          <option value="boombap">BoomBap / Classic</option>
+          <option value="bedroom">Bedroom</option>
+          <option value="lofi">Lo-Fi</option>
+          <option value="electronic">Electronic</option>
+          <option value="acoustic">Acoustic</option>
+          <option value="percussion">Percussion</option>
+        </select></label><span class="hint">Click a pad or press its MIDI note</span></div>
+        <div id="padGrid" class="pad-grid"></div>
+      </section>
+    </div>
+  </main>
+  <footer><span>Web MIDI + Web Audio workstation · GM soundfont instruments require internet</span><span>After the offline cache is ready, installed app audio works offline</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>

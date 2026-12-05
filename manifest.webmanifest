@@ -1,0 +1,18 @@
+{
+  "name": "SMK-25 II Dual Workstation",
+  "short_name": "SMK-25 II",
+  "description": "A browser-based MIDI workstation with synth, drum pads, and loop recording.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090c12",
+  "theme_color": "#090c12",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
